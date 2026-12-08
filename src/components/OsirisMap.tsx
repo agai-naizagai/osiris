@@ -1,5 +1,6 @@
 'use client';
-
+import { getBasemapStyle } from "@/lib/basemap/openfreemap-fallback";
+import { addKzCrimeLayer, removeKzCrimeLayer } from "@/lib/kz/layer";
 import { buildGeometry, closeRing, drawReducer, initialDrawState, measure, type DrawAction, type DrawMode, type DrawProgress, type DrawResult, type DrawState } from '@/lib/draw';
 import { useEffect, useRef, useState, useCallback, memo } from 'react';
 import * as maplibregl from 'maplibre-gl';
@@ -484,7 +485,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
     const facingLng = Math.max(-180, Math.min(180, -new Date().getTimezoneOffset() / 4));
     const baseOptions = {
       container,
-      style: styleUrl,
+      style: getBasemapStyle("dark"),
       center: [facingLng, 20] as [number, number], zoom: 1.8, minZoom: 1.5, maxZoom: 18,
       /* The basemap is drawn from OpenStreetMap, and the places on it
          are searched and named through OpenStreetMap too. Both have to be
@@ -1067,7 +1068,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
         'text-field': ['get','name'], 'text-size': 9, 'text-font': ['Noto Sans Regular'],
         'text-offset': [0, 1.2], 'text-allow-overlap': false,
       }, paint: { 'text-color': ['match', ['get','type'], 'military','#D32F2F', 'tanker','#E65100', 'cargo','#26C6DA', '#B0BEC5'], 'text-halo-color': '#000', 'text-halo-width': 1 }});
-
+      addKzCrimeLayer(map);
 
       setMapReady(true);
       // 'load' means the style parsed; 'idle' means the tiles are drawn.
